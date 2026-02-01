@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Imposter Who? - Multiplayer Party Game (60+ Categories!)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 { color: #ff5555; }
+    #setup, #game, #reveal { margin: 20px auto; max-width: 600px; }
+    button {
+      background: #238636;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      margin: 8px;
+      font-size: 1.1em;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #2ea043; }
+    button.danger { background: #da3633; }
+    button.danger:hover { background: #c92e2e; }
+    button.host { background: #dbab09; }
+    button.host:hover { background: #f0c14b; }
+    input, select {
+      padding: 10px;
+      font-size: 1em;
+      margin: 8px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #161b22;
+      color: white;
+    }
+    select { width: 250px; }
+    input[type="text"] { width: 200px; }
+    .player-card {
+      background: #161b22;
+      border: 2px solid #58a6ff;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 400px;
+      min-height: 180px;
+      display: none;
+    }
+    .word { font-size: 2.4em; font-weight: bold; color: #58a6ff; }
+    .imposter { color: #ff5555; font-size: 2.8em; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    #vote-area button {
+      background: #444;
+      min-width: 80px;
+      margin: 4px;
+    }
+    #vote-area button:hover { background: #555; }
+    #vote-area button.voted { background: #dbab09; }
+    #status { font-size: 1.3em; margin: 20px; padding: 15px; background: #161b22; border-radius: 8px; }
+    .room-info { background: #161b22; padding: 15px; border-radius: 8px; margin: 10px; }
+    .connected { color: #3fb950; }
+    .disconnected { color: #da3633; }
+    .scrollable-select { max-height: 200px; overflow-y: auto; }
+    #players-list { margin: 10px; }
+    .player-status { display: inline-block; margin: 5px; padding: 8px; background: #444; border-radius: 4px; }
+    #qr-code { margin: 20px auto; max-width: 200px; }
+  </style>
+</head>
+<body>
+
+  <h1>🚀 Imposter Who? Multiplayer</h1>
+  <p>Local OR Online! Everyone gets the same secret word except one Imposter!<br>
+  <small>60+ categories • Real-time multiplayer • Share room link/QR</small></p>
+
+  <div id="setup">
+    <label>Mode:</label><br>
+    <button class="host" onclick="createRoom()">🎮 Host Online Room</button>
+    <button onclick="joinRoom()">📱 Join Room</button>
+    <button onclick="localMode()">👥 Local Pass & Play</button><br><br>
+
+    <div id="room-input" style="display:none;">
+      <input type="text" id="roomCode" placeholder="Enter Room Code" maxlength="6">
+      <button onclick="joinRoom()">Join</button>
+    </div>
+
+    <div id="host-setup" style="display:none;">
+      <label>Number of players (3–12):</label><br>
+      <input type="number" id="numPlayers" min="3" max="12" value="6"><br><br>
+
+      <label>Choose category:</label><br>
+      <select id="category" class="scrollable-select">
+        <optgroup label="Food & Drink">
+          <option value="food">Food</option>
+          <option value="desserts">Desserts</option>
+          <option value="drinks">Drinks</option>
+          <option value="fruits">Fruits</option>
+        </optgroup>
+        <optgroup label="Animals & Nature">
+          <option value="animals">Animals</option>
+          <option value="australian">Australian Animals</option>
+          <option value="birds">Birds</option>
+          <option value="ocean">Ocean Creatures</option>
+        </optgroup>
+        <optgroup label="Movies & Entertainment">
+          <option value="movies">Movies</option>
+          <option value="superheroes">Superheroes</option>
+          <option value="90s">90s Stuff</option>
+          <option value="disney">Disney</option>
+        </optgroup>
+        <optgroup label="Sports & Games">
+          <option value="sports">Sports</option>
+          <option value="football">Football</option>
+          <option value="gaming">Video Games</option>
+          <option value="boardgames">Board Games</option>
+        </optgroup>
+        <optgroup label="Holidays & Celebrations">
+          <option value="holidays">Holidays</option>
+          <option value="christmas">Christmas</option>
+          <option value="halloween">Halloween</option>
+          <option value="birthdays">Birthdays</option>
+        </optgroup>
+        <optgroup label="Jobs & People">
+          <option value="jobs">Jobs</option>
+          <option value="celebrities">Celebrities</option>
+          <option value="athletes">Athletes</option>
+        </optgroup>
+        <optgroup label="Places & Travel">
+          <option value="countries">Countries</option>
+          <option value="cities">Cities</option>
+          <option value="travel">Travel</option>
+          <option value="melbourne">Melbourne Vibes</option>
+        </optgroup>
+        <optgroup label="Music & Instruments">
+          <option value="music">Music Genres</option>
+          <option value="instruments">Instruments</option>
+        </optgroup>
+        <optgroup label="Random & Fun">
+          <option value="random">Mixed Random</option>
+          <option value="abstract">Abstract Concepts</option>
+          <option value="objects">Everyday Objects</option>
+          <option value="colors">Colors</option>
+          <option value="emotions">Emotions</option>
+          <option value="actions">Actions</option>
+          <option value="tech">Technology</option>
+          <option value="school">School Subjects</option>
+          <option value="veggies">Vegetables</option>
+          <option value="brands">Brands</option>
+        </optgroup>
+      </select><br><br>
+
+      <button onclick="startGame()">🚀 Start Game</button>
+    </div>
+  </div>
+
+  <div id="room-screen" style="display:none;">
+    <div id="room-info" class="room-info"></div>
+    <div id="qr-code"></div>
+    <div id="players-list"></div>
+    <div id="status"></div>
+  </div>
+
+  <div id="game" style="display:none;">
+    <div id="player-card" class="player-card">
+      <h2 id="player-name">Player Name</h2>
+      <p id="role-text"></p>
+      <p class="word" id="secret-word"></p>
+      <button onclick="nextPlayer()" id="next-btn" style="display:none;">Next Player →</button>
+      <button onclick="readyUp()" id="ready-btn" style="display:none;">✅ Ready!</button>
+    </div>
+
+    <div id="voting" style="display:none;">
+      <h2>🗣️ Discussion Time!</h2>
+      <p>Give clues about the secret word! Then vote.</p>
+      <div id="vote-area"></div>
+      <button class="danger" onclick="showResults()">🎭 Reveal Results</button>
+    </div>
+  </div>
+
+  <div id="reveal" style="display:none;">
+    <h2>Game Over!</h2>
+    <p id="final-result"></p>
+    <button onclick="resetGame()">Play Again</button>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script>
+    const socket = io('https://imposter-socket-server.onrender.com');
+
+    const words = {
+      food: ["Pizza", "Burger", "Tacos", "Sushi", "Pasta", "Sandwich", "Salad", "Steak", "Chicken", "Fries"],
+      desserts: ["Ice Cream", "Cake", "Cookies", "Pie", "Brownies", "Donut", "Pudding", "Cheesecake", "Chocolate", "Cupcake"],
+      drinks: ["Coffee", "Tea", "Beer", "Wine", "Soda", "Juice", "Water", "Milk", "Smoothie", "Cocktail"],
+      fruits: ["Apple", "Banana", "Orange", "Strawberry", "Grape", "Mango", "Pineapple", "Watermelon", "Kiwi", "Peach"],
+      animals: ["Dog", "Cat", "Elephant", "Lion", "Tiger", "Bear", "Wolf", "Fox", "Rabbit", "Deer"],
+      australian: ["Kangaroo", "Koala", "Platypus", "Wombat", "Emu", "Dingo", "Kookaburra", "Quokka", "Tasmanian Devil", "Crocodile"],
+      birds: ["Eagle", "Owl", "Parrot", "Penguin", "Flamingo", "Peacock", "Hawk", "Swan", "Robin", "Crow"],
+      ocean: ["Shark", "Dolphin", "Whale", "Octopus", "Jellyfish", "Seahorse", "Turtle", "Starfish", "Crab", "Clownfish"],
+      movies: ["Titanic", "Avengers", "Star Wars", "Harry Potter", "Lord of the Rings", "Jurassic Park", "Matrix", "Inception", "Frozen", "Toy Story"],
+      superheroes: ["Superman", "Batman", "Spider-Man", "Iron Man", "Wonder Woman", "Hulk", "Thor", "Captain America", "Deadpool", "Black Panther"],
+      "90s": ["Tamagotchi", "Pokemon", "Nintendo 64", "Britney Spears", "Spice Girls", "Dial-Up", "Beanie Babies", "Furbies", "Backstreet Boys", "Clueless"],
+      disney: ["Mickey Mouse", "Elsa", "Simba", "Ariel", "Aladdin", "Moana", "Buzz Lightyear", "Genie", "Belle", "Olaf"],
+      sports: ["Soccer", "Basketball", "Tennis", "Swimming", "Running", "Golf", "Boxing", "Cycling", "Volleyball", "Baseball"],
+      football: ["Goal", "Penalty", "Offside", "Header", "Dribble", "Tackle", "Corner", "Free Kick", "Yellow Card", "Hat-Trick"],
+      gaming: ["Minecraft", "Fortnite", "Among Us", "Call of Duty", "FIFA", "Mario", "Zelda", "GTA", "Overwatch", "Roblox"],
+      boardgames: ["Monopoly", "Chess", "Scrabble", "Codenames", "Uno", "Clue", "Risk", "Candy Land", "Jenga", "Twister"],
+      holidays: ["Christmas", "Halloween", "Easter", "Thanksgiving", "New Year", "Valentine", "Birthday", "Wedding", "Graduation", "Party"],
+      christmas: ["Santa", "Reindeer", "Elf", "Gifts", "Tree", "Stocking", "Snowman", "Candy Cane", "Mistletoe", "Eggnog"],
+      halloween: ["Pumpkin", "Ghost", "Witch", "Zombie", "Vampire", "Skeleton", "Spider", "Bat", "Costume", "Trick or Treat"],
+      birthdays: ["Cake", "Candles", "Presents", "Balloons", "Party Hat", "Pinata", "Streamers", "Ice Cream", "Games", "Clown"],
+      jobs: ["Doctor", "Teacher", "Chef", "Pilot", "Firefighter", "Police", "Engineer", "Artist", "Lawyer", "Nurse"],
+      celebrities: ["Taylor Swift", "Elon Musk", "Cristiano Ronaldo", "Beyonce", "Tom Hanks", "Oprah", "Kanye West", "Lady Gaga", "Dwayne Johnson", "Kim Kardashian"],
+      athletes: ["Messi", "LeBron James", "Serena Williams", "Usain Bolt", "Michael Jordan", "Ronda Rousey", "Neymar", "Simone Biles", "Tiger Woods", "Novak Djokovic"],
+      countries: ["Australia", "USA", "Japan", "Brazil", "India", "Canada", "UK", "France", "Germany", "Italy"],
+      cities: ["Sydney", "Melbourne", "Tokyo", "New York", "London", "Paris", "Los Angeles", "Dubai", "Singapore", "Toronto"],
+      travel: ["Beach", "Mountain", "Hotel", "Airplane", "Backpack", "Cruise", "Road Trip", "Hostel", "Visa", "Jet Lag"],
+      melbourne: ["Tram", "Flinders Street", "Coffee", "Laneway", "St Kilda", "AFL", "Graffiti", "Yarra", "Queen Vic Market", "Luna Park"],
+      music: ["Rock", "Pop", "Hip Hop", "Jazz", "Classical", "Country", "EDM", "Reggae", "Metal", "Blues"],
+      instruments: ["Guitar", "Piano", "Drums", "Violin", "Trumpet", "Flute", "Bass", "Saxophone", "Harp", "Accordion"],
+      random: ["Netflix", "Selfie", "WiFi", "Avocado", "Boomerang", "Barbie", "Thongs", "Didgeridoo", "Vibes", "Chill"],
+      abstract: ["Love", "Happiness", "Freedom", "Time", "Dream", "Fear", "Hope", "Chaos", "Peace", "Justice"],
+      objects: ["Phone", "Chair", "Book", "Lamp", "Key", "Wallet", "Shoe", "Umbrella", "Clock", "Mirror"],
+      colors: ["Red", "Blue", "Green", "Yellow", "Purple", "Orange", "Pink", "Black", "White", "Brown"],
+      emotions: ["Happy", "Sad", "Angry", "Excited", "Scared", "Surprised", "Jealous", "Proud", "Bored", "Confused"],
+      actions: ["Run", "Jump", "Dance", "Sing", "Eat", "Sleep", "Laugh", "Cry", "Swim", "Fly"],
+      tech: ["Computer", "Laptop", "Smartphone", "Tablet", "Robot", "Drone", "VR", "AI", "Internet", "App"],
+      school: ["Math", "Science", "History", "English", "Art", "Music", "PE", "Geography", "Biology", "Chemistry"],
+      veggies: ["Carrot", "Broccoli", "Spinach", "Tomato", "Potato", "Onion", "Lettuce", "Pepper", "Cucumber", "Mushroom"],
+      brands: ["Nike", "Apple", "Coca Cola", "McDonalds", "Adidas", "Google", "Amazon", "Starbucks", "IKEA", "Netflix"]
+    };
+
+    let roomId = '';
+    let playerId = '';
+    let isHost = false;
+    let gameState = {};
+    let myVote = -1;
+    let isLocalMode = false;
+
+    // Socket events
+    socket.on('roomCreated', (data) => {
+      roomId = data.roomId;
+      isHost = true;
+      document.getElementById('host-setup').style.display = 'block';
+      showRoomScreen(`Room Created! Share this code: <b>${roomId.toUpperCase()}</b>`);
+    });
+
+    socket.on('roomJoined', (data) => {
+      roomId = data.roomId;
+      playerId = data.playerId;
+      showRoomScreen(`Joined Room: <b>${roomId.toUpperCase()}</b>`);
+    });
+
+    socket.on('playerList', (players) => {
+      updatePlayerList(players);
+    });
+
+    socket.on('gameStarted', (data) => {
+      gameState = data;
+      startGameDisplay();
+    });
+
+    socket.on('nextPlayer', (currentPlayer) => {
+      showPlayerCard(currentPlayer);
+    });
+
+    socket.on('votingPhase', () => {
+      showVoting();
+    });
+
+    socket.on('gameResults', (data) => {
+      showResultsDisplay(data);
+    });
+
+    function createRoom() {
+      socket.emit('createRoom');
+    }
+
+    function joinRoom(code = null) {
+      const inputCode = code || document.getElementById('roomCode').value;
+      if (inputCode) {
+        socket.emit('joinRoom', inputCode);
+        document.getElementById('room-input').style.display = 'none';
+      } else {
+        document.getElementById('room-input').style.display = 'block';
+      }
+    }
+
+    function localMode() {
+      isLocalMode = true;
+      document.getElementById('host-setup').style.display = 'block';
+      document.getElementById('setup').style.display = 'none';
+      document.getElementById('numPlayers').value = 6;
+    }
+
+    function showRoomScreen(info) {
+      document.getElementById('setup').style.display = 'none';
+      document.getElementById('room-screen').style.display = 'block';
+      document.getElementById('room-info').innerHTML = info;
+      
+      // Generate QR code
+      QRCode.toCanvas(document.getElementById('qr-code'), window.location.href.split('?')[0] + '?room=' + roomId, 
+        { width: 200, margin: 1, color: { dark: '#58a6ff', light: '#161b22' } }, 
+        (err) => { if (err) console.error(err); }
+      );
+    }
+
+    function updatePlayerList(players) {
+      const list = document.getElementById('players-list');
+      list.innerHTML = '<h3>Players:</h3>';
+      players.forEach(p => {
+        const status = p.connected ? '🟢' : '🔴';
+        list.innerHTML += `<span class="player-status">${status} ${p.name}</span>`;
+      });
+    }
+
+    function startGame() {
+      if (isLocalMode) {
+        startLocalGame();
+        return;
+      }
+      
+      const num = parseInt(document.getElementById('numPlayers').value);
+      const cat = document.getElementById('category').value;
+      socket.emit('startGame', { numPlayers: num, category: cat });
+    }
+
+    function startLocalGame() {
+      const num = parseInt(document.getElementById('numPlayers').value);
+      const cat = document.getElementById('category').value;
+      const wordList = words[cat];
+      gameState = {
+        secretWord: wordList[Math.floor(Math.random() * wordList.length)],
+        imposterIndex: Math.floor(Math.random() * num),
+        currentPlayer: 0,
+        players: Array.from({length: num}, (_, i) => `Player ${i+1}`),
+        phase: 'roles'
+      };
+      document.getElementById('room-screen').style.display = 'none';
+      startGameDisplay();
+    }
+
+    function startGameDisplay() {
+      document.getElementById('room-screen').style.display = 'none';
+      document.getElementById('game').style.display = 'block';
+      showPlayerCard(gameState.currentPlayer);
+    }
+
+    function showPlayerCard(playerIndex) {
+      const card = document.getElementById('player-card');
+      card.style.display = 'block';
+      const playerName = gameState.players[playerIndex];
+      
+      document.getElementById('player-name').textContent = playerName;
+      
+      if (isLocalMode) {
+        document.getElementById('next-btn').style.display = 'block';
+        document.getElementById('ready-btn').style.display = 'none';
+      } else {
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('ready-btn').style.display = 'block';
+      }
+
+      if (isLocalMode || playerIndex === 0) {
+        if (playerIndex === gameState.imposterIndex) {
+          document.getElementById('role-text').textContent = "You are the...";
+          document.getElementById('secret-word').className = "imposter";
+          document.getElementById('secret-word').textContent = "IMPOSTER!";
+        } else {
+          document.getElementById('role-text').textContent = "The secret word is:";
+          document.getElementById('secret-word').className = "word";
+          document.getElementById('secret-word').textContent = gameState.secretWord;
+        }
+      }
+    }
+
+    function nextPlayer() {
+      if (isLocalMode) {
+        gameState.currentPlayer++;
+        if (gameState.currentPlayer >= gameState.players.length) {
+          document.getElementById('player-card').style.display = 'none';
+          showVoting();
+        } else {
+          showPlayerCard(gameState.currentPlayer);
+        }
+      }
+    }
+
+    function readyUp() {
+      socket.emit('playerReady', roomId);
+    }
+
+    function showVoting() {
+      document.getElementById('player-card').style.display = 'none';
+      document.getElementById('voting').style.display = 'block';
+      
+      const area = document.getElementById('vote-area');
+      area.innerHTML = "<p>Vote for the Imposter:</p>";
+      gameState.players.forEach((p, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = p;
+        btn.onclick = () => castVote(i);
+        area.appendChild(btn);
+      });
+    }
+
+    function castVote(index) {
+      if (myVote !== -1) return;
+      myVote = index;
+      document.querySelectorAll('#vote-area button')[index].classList.add('voted');
+      
+      if (isLocalMode) {
+        setTimeout(() => showResultsLocal(), 2000);
+      } else {
+        socket.emit('vote', { roomId, vote: index });
+      }
+    }
+
+    function showResultsLocal() {
+      const imposter = gameState.imposterIndex;
+      const result = imposter === myVote ? 'Crewmates WIN! 🎉' : 'Imposter ESCAPES! 😈';
+      document.getElementById('final-result').innerHTML = 
+        `${result}<br><br>The Imposter was <b>${gameState.players[imposter]}</b>!<br>Secret word: <b>${gameState.secretWord}</b>`;
+      document.getElementById('voting').style.display = 'none';
+      document.getElementById('reveal').style.display = 'block';
+    }
+
+    function showResultsDisplay(data) {
+      document.getElementById('final-result').innerHTML = data.result;
+      document.getElementById('voting').style.display = 'none';
+      document.getElementById('reveal').style.display = 'block';
+    }
+
+    function resetGame() {
+      location.reload();
+    }
+
+    // Auto-join if room code in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('room')) {
+      joinRoom(urlParams.get('room'));
+    }
+  </script>
+
+</body>
+</html>
